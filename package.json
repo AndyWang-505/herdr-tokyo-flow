@@ -1,0 +1,8 @@
+{
+  "name": "herdr-tokyo-flow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/scenarios.test.mjs && node tests/sidebar.test.mjs"
+  }
+}
