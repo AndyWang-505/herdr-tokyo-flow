@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Copies the layout, its mods and tools from a working Herdr home into this repo.
+# The layout's background is swapped for the generated image, so a personal wallpaper never ships.
+set -euo pipefail
+home=${HERDR_HOME:-$HOME/.config/herdr-app}
+repo=$(cd "$(dirname "$0")/.." && pwd)
+mods=(tokyo-sidebar tokyo-queue tokyo-next-step tokyo-repo-popup tokyo-picker tokyo-toast)
+
+mkdir -p "$repo/layouts" "$repo/mods" "$repo/tests"
+jq '.background = {"image": "layouts/tokyo-glass.jpg", "fit": "cover"}' "$home/layouts/tokyo-glass.json" >"$repo/layouts/tokyo-glass.json"
+cp "$home/backgrounds/tokyo-glass.jpg" "$repo/layouts/tokyo-glass.jpg"
+for m in "${mods[@]}"; do
+  rm -rf "${repo:?}/mods/$m"
+  cp -R "$home/mods/$m" "$repo/mods/$m"
+  rm -f "$repo/mods/$m"/*.d.ts "$repo/mods/$m/jsconfig.json"
+done
+cp "$home/tools/claude-resume-hook.sh" "$home/tools/tokyo-glass-bg.swift" "$repo/tools/"
+for t in "$home"/tools/tests/*.mjs; do
+  sed 's|\.\./\.\./mods/|../mods/|' "$t" >"$repo/tests/$(basename "$t")"
+done
+echo "synced from $home"
