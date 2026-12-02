@@ -44,7 +44,7 @@ The frosted-glass look comes from a blurred picture behind the window, not from 
 
 Why a picture that is already blurred: Herdr's `window_blur` blurs whatever is behind the window at a strength you can't set, and a busy desktop turns into a smear that makes text hard to read. A blurred picture looks the same every time, you pick how soft it is, and the window stays readable.
 
-The layout ships with `layouts/tokyo-glass.jpg`, a generated Tokyo Night gradient. The preview above uses my own wallpaper, set up like this:
+The layout ships with `layouts/tokyo-glass.jpg`, a generated Tokyo Night gradient. The preview above uses my desktop wallpaper, set up like this:
 
 1. Blur your wallpaper:
 
