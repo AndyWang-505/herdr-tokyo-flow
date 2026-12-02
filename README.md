@@ -38,6 +38,29 @@ Requirements:
 - `lazygit` for `cmd-g`. The popup layers the bundled Tokyo Night theme over your own lazygit config.
 - `cmd-r` runs `~/.config/tmux/scripts/review.sh` from [my dotfiles](https://github.com/AndyWang505/dotfiles) (Neovim with diffview). Without it the Review button stays hidden.
 
+## Background
+
+The frosted-glass look comes from a blurred picture behind the window, not from live blur. The layout's root `background` is an image, the cards over it are semi-transparent (`#1a1b26cc`) and the terminals are fully transparent (`terminal_opacity: 0`), so the picture shows through everything.
+
+Why a picture that is already blurred: Herdr's `window_blur` blurs whatever is behind the window at a strength you can't set, and a busy desktop turns into a smear that makes text hard to read. A blurred picture looks the same every time, you pick how soft it is, and the window stays readable.
+
+The layout ships with `layouts/tokyo-glass.jpg`, a generated Tokyo Night gradient. The preview above uses my desktop wallpaper, set up like this:
+
+1. Blur your wallpaper:
+
+   ```sh
+   swift tools/blur-wallpaper.swift ~/Pictures/wallpaper.jpg ~/.config/herdr-app/layouts/my-wallpaper.jpg
+   ```
+
+   An optional third argument sets the blur radius: the default 20 keeps shapes, 40 leaves only colors. Busy or bright pictures read better with more blur.
+2. In `~/.config/herdr-app/layouts/tokyo-glass.json`, point the root background at it. Herdr applies the change when you save.
+
+   ```json
+   "background": { "image": "layouts/my-wallpaper.jpg", "fit": "cover" }
+   ```
+
+Using the same picture as your desktop wallpaper makes the window look see-through.
+
 ## Reopen agents after a restart
 
 Herdr brings terminals back in place after a reboot or a core crash, but as a shell. `tokyo-queue` reopens the agent that was running there:
