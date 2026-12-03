@@ -7,6 +7,11 @@
       "words": "queue"
     },
     {
+      "title": "Back to where cmd-i started",
+      "command": "tokyo-queue.back",
+      "words": "queue return previous"
+    },
+    {
       "title": "Focus mode: only pinned spaces notify",
       "command": "tokyo-queue.focus",
       "words": "focus quiet notifications pin"

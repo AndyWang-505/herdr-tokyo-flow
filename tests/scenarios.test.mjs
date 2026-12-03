@@ -1,5 +1,5 @@
 import { nextStep, ci, TICKET, TRUNK } from "../mods/tokyo-next-step/logic.js";
-import { buildQueue, STUCK_AFTER } from "../mods/tokyo-queue/logic.js";
+import { buildQueue, pickNext, STUCK_AFTER } from "../mods/tokyo-queue/logic.js";
 
 let pass = 0, fail = 0;
 const check = (name, got, want) => {
@@ -68,6 +68,27 @@ check("idle needs nothing", order([ag("a", "idle", 99), ag("b", "idle", 1)]), []
 check("nothing left", buildQueue([], () => 0).next, null);
 const lead = [ag("lead", "working", 3), ag("api", "blocked", 1), ag("web", "working", 30), ag("ui", "done", 5), ag("db", "done", 12)];
 check("a lead agent working normally is left alone", order(lead), ["api", "web", "db", "ui"]);
+
+console.log("\n== 6. cmd-i presses in a row");
+// Presses cmd-i n times from `start`; each step re-reads the queue from `at(step)`.
+const presses = (at, start, n) => {
+  const shown = new Set(), seen = [];
+  let current = start;
+  for (let i = 0; i < n; i++) {
+    const { next, fresh } = pickNext(at(i), current, shown);
+    if (!next) break;
+    if (!fresh) shown.clear();
+    shown.add(next.address);
+    seen.push((current = next.address));
+  }
+  return seen;
+};
+const three = [ag("a", "blocked", 9), ag("b", "blocked", 5), ag("c", "blocked", 1), ag("d", "working", 30)];
+check("questions in turn, then around", presses(() => three, "me", 6), ["a", "b", "c", "d", "a", "b"]);
+check("a new question goes before what's left", presses((i) => (i < 2 ? three : [...three.slice(0, 3), ag("f", "blocked", 0), three[3]]), "me", 5), ["a", "b", "c", "f", "d"]);
+check("a question while on a lower step comes next", presses((i) => (i < 4 ? three : [ag("f", "blocked", 0), ...three]), "me", 5), ["a", "b", "c", "d", "f"]);
+check("never the agent you're on", presses(() => [ag("a", "blocked", 1)], "a", 2), []);
+check("one other agent: back and forth", presses(() => [ag("a", "blocked", 2), ag("b", "blocked", 1)], "a", 3), ["b", "a", "b"]);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

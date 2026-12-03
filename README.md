@@ -10,7 +10,7 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night colors, made fo
 
 - **Every space as a tree.** Each space with its agents and tabs beneath, git worktrees under their repo, the branch and its PR (`#142`, green when open, purple when merged, red when CI fails).
 - **Agent pets.** A strip at the bottom of the sidebar with one pet per agent: a red `!` hops when it needs you, a green check when it's done, a spinner and minutes while it works. The ones waiting for you are numbered in the order `cmd-i` visits them.
-- **`cmd-i` jumps to the next agent that needs you.** It opens that agent in a popup; press again for the next one, and it closes when nothing is left.
+- **`cmd-i` jumps to the next agent that needs you,** most urgent first; press again for the next one. `cmd-shift-i` takes you back to where you started.
 - **The next step for your branch,** in the status bar: answer the agent, open a PR, fix CI, address review, merge…
 - **Pinned spaces** stay on top and get `ctrl-1`, `ctrl-2`… **Focus mode** lets only pinned spaces notify you.
 - **Notifications that say what happened,** like `💬 shop-web · PROJ-150` with Claude's question underneath.
@@ -41,6 +41,7 @@ Add these to the `"global"` section of `~/.config/herdr-app/keys.json`:
 ```json
 "cmd-p": "mod.open:tokyo-picker",
 "cmd-i": "tokyo-queue.next",
+"cmd-shift-i": "tokyo-queue.back",
 "cmd-shift-f": "tokyo-queue.focus"
 ```
 
@@ -52,7 +53,8 @@ Add these to the `"global"` section of `~/.config/herdr-app/keys.json`:
 
 | Key or action | What it does |
 |---|---|
-| `cmd-i` | Open the next agent that needs you; press again for the next |
+| `cmd-i` | Go to the next agent that needs you; press again for the next |
+| `cmd-shift-i` | Back to where you were before the first `cmd-i` |
 | `cmd-p` | Go to a tab, space or agent |
 | Hover a space, click the pin | Pin it to the top; click again to unpin |
 | `ctrl-1`, `ctrl-2`… | Show the first, second… space; pinned ones come first |

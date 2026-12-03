@@ -22,7 +22,8 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 
 - **Statuses:** blocked shows a red “Needs you” pill in the tree, a red pulsing `!` bubble and a hopping pet; working shows a spinner and elapsed time and a pet bobbing 2px; done shows a green dot and a green shadow bar; idle shows a hollow dot, `zz` and a faded pet.
 - **Tree:** click a space to show it, an agent to focus its pane, a tab to show it. Right-click a space for Herdr's space menu. Hovering a space shows a pin; pinned spaces move to the top in pin order and Herdr's own order follows, so `ctrl-1`… show them. Worktrees nest under the space on their repo's main checkout.
-- **`cmd-i`:** opens the next agent in the queue in a popup (88% of the window, title bar with status dot, program icon, name, space, status, `⌘I next`, Go to and close): blocked first, then working for 20 minutes or more, then done, each longest-waiting first. A finished agent is marked seen. With nothing left it closes the popup and says “Nothing needs you” for 2 seconds. Clicking the counts does the same; clicking a pet shows that agent where it lives, without a popup.
+- **`cmd-i`:** shows the next agent in the queue where it lives: blocked first, then working for 20 minutes or more, then done, each longest-waiting first. Presses in a row go through the queue in that order, skipping the agents already shown, and start over once all have been; a newly blocked agent comes before the ones left. A finished agent is marked seen. With nothing in the queue it says “Nothing needs you” for 2 seconds. Clicking the counts does the same; clicking a pet shows that agent.
+- **`cmd-shift-i`:** back to the space, tab and pane from before the first `cmd-i` of the run. Going anywhere else ends the run; then, or when that space is gone, it says “Nowhere to go back to”.
 - **Focus mode (`cmd-shift-f`):** only agents in pinned spaces raise toasts. The status bar turns light blue with a “Focus” chip; click it to turn off.
 - **Next step:** from the agent's status, the PR (`gh pr list --state all --head <branch>`) and CI: Answer the agent, Agent working, Open a PR, Mark ready for review, Fix CI, Address review, Wait for CI, Merge, Waiting for review, Merged: switch branch, Remove the worktree. Accent when it is yours to do. Click to check again. Main branches show nothing.
 - **Notifications:** Herdr's toasts for blocked and finished agents read `💬 <space> · <agent>` / `✅` / `⚠️` with what Claude asked or replied (from `tools/claude-hook.sh`); agents stuck 20 minutes get a toast too; the Dock badge counts blocked agents.
@@ -49,7 +50,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 ## Done when
 
 - The spaces tree lists every space with agents beneath, and pinning one moves it to the top with `ctrl 1` and a line below it.
-- A blocked agent shows “Needs you” in the tree, a hopping pet numbered 1, and `cmd-i` peeks it.
+- A blocked agent shows “Needs you” in the tree, a hopping pet numbered 1, and `cmd-i` shows it.
 - The status bar names the next step of a branch with an open PR, and `Merged: switch branch` once it is merged.
 - With focus mode on, an agent in an unpinned space raises no toast; one in a pinned space does.
 - `npm test` passes.

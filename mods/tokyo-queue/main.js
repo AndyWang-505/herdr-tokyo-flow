@@ -1,7 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, spaces, focused, run, hc, exec, notify, setBadge, nextCommand, props, shared, setShared, openOverlay, closeOverlay, watchFolder, theme } from "herdr";
-import { buildQueue } from "./logic.js";
+import { agents, spaces, panes, focused, run, hc, exec, notify, setBadge, nextCommand, props, shared, setShared, watchFolder, theme } from "herdr";
+import { buildQueue, pickNext } from "./logic.js";
 import { resumeAgents } from "./resume.js";
 import { notesDir, loadNotes, alertFor } from "./alerts.js";
 
@@ -48,37 +48,13 @@ const focusing = () => shared("tokyo.focus") === true;
 const quiet = (a) => focusing() && !(shared("tokyo.pinned") ?? []).includes(a?.space);
 
 
-// The agent shown in the peek popup; one at a time.
-let peeking = null;
-
-function closePeek() {
-  if (peeking) closeOverlay(peeking.id);
-  peeking = null;
-}
-
-// Shows an agent's terminal in a popup over the window and marks finished work as seen,
-// so cmd-i moves past it.
-function peek(a) {
-  closePeek();
-  const id = openOverlay({
-    kind: "dialog", modal: true, width: 0.88, height: 0.88, frame: "none",
-    layout: { id: `peek-${a.address}`, type: "column", background: "popover", radius: 12, shadow: "lg",
-      border: { width: 1, color: "border" }, children: [
-      { id: "tokyo-peek-title", type: "block", size: { px: 30 }, content: { mod: "tokyo-queue", props: { view: "peek", address: a.address } } },
-      { id: "tokyo-peek-term", type: "block", content: { terminal: a.address } },
-    ] },
-  });
-  peeking = { id, address: a.address };
+// Shows an agent where it lives and marks finished work as seen, so cmd-i moves past it.
+function jump(a) {
+  run("agent.focus", { terminal: a.address });
   if (a.status === "done" && !a.address.includes("/")) {
     hc(["get", a.address]).then((r) => hc(["label", a.address, `herdr.seen=${JSON.parse(r.stdout).turn}`])).catch(() => {});
   }
 }
-
-function keycap(t, text) {
-  return div().flex_none().px(5).h(16).flex().items_center().rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(text);
-}
-
-const STATUS_WORD = { blocked: "needs you", done: "finished", working: "working", idle: "idle" };
 
 function programIcon(p, size, color) {
   if (!p?.icon) return null;
@@ -92,7 +68,6 @@ export default class AgentQueue extends View {
     // view "pets": a pet per agent, display only; the status bar copy keeps the queue, cmd-i and notifications.
     const p = initial ?? props() ?? {};
     this.view = p.view ?? "status";
-    if (this.view === "peek") return (this.address = p.address);
     if (this.view === "pets") return cx.timer.every(30000, (cx) => cx.notify());
     this.stuckSeen = new Set();
     this.badge = -1;
@@ -113,45 +88,42 @@ export default class AgentQueue extends View {
       for (;;) {
         const c = await nextCommand();
         if (c === "next") this.openNext();
+        else if (c === "back") this.goBack();
         else if (c === "focus") setShared("tokyo.focus", !focusing());
         cx.notify();
       }
     });
   }
 
-  async close() {
-    if (this.view === "peek" && peeking?.address === this.address) peeking = null;
-  }
-
+  // A run of cmd-i presses remembers where it started and whom it showed; moving anywhere
+  // else ends the run.
   openNext() {
+    const f = focused();
+    if (!this.trip || f?.terminal !== this.trip.at) this.trip = { from: f && { space: f.space, tab: f.tab, pane: f.pane }, shown: new Set() };
     const q = queue(agents(), Date.now());
-    const next = [...q.waiting, ...q.stuck, ...q.finished].find((a) => a.address !== peeking?.address);
+    const { next, fresh } = pickNext([...q.waiting, ...q.stuck, ...q.finished], f?.terminal, this.trip.shown);
     if (!next) {
-      closePeek();
       notify({ title: "Nothing needs you", level: "info", timeout: 2000 });
       return;
     }
-    peek(next);
+    if (!fresh) this.trip.shown.clear();
+    this.trip.shown.add(next.address);
+    this.trip.at = next.address;
+    jump(next);
   }
 
-  // Title bar of the peek popup, in the same form as the git and review popups: icon, what it
-  // shows, then the ways to leave on the right.
-  renderPeek(t) {
-    const a = agents().find((x) => x.address === this.address);
-    const color = { blocked: t.blocked, done: t.done, working: t.working }[a?.status] ?? t.dim;
-    const action = (id, key, label, click) => h_flex().id(id).h(20).px(5).gap(5).items_center().rounded(6).cursor_pointer()
-      .text_color(t.dim).hover((e) => e.bg(t.hover).text_color(t.foreground)).on_click(click)
-      .child(keycap(t, key)).child(label);
-    const go = () => { run("agent.focus", { terminal: this.address }); closePeek(); };
-    return h_flex().size_full().px(12).gap(8).items_center().bg(t.surface).border_b(1).border_color(t.border).text_size(12)
-      .child(programIcon(a?.program, 13, t.foreground) ?? div())
-      .child(div().min_w(0).truncate().text_color(t.foreground).child(a ? [nameOf(a), a.space_name].filter(Boolean).join(" · ") : this.address))
-      .when(Boolean(a), (e) => e.child(div().flex_none().text_color(color).child(STATUS_WORD[a.status] ?? a.status)))
-      .child(div().flex_1())
-      .child(h_flex().gap(2).items_center().text_size(11)
-        .child(action("peek-next", "⌘I", "next", () => this.openNext()))
-        .child(action("peek-go", "↗", "go to", go))
-        .child(action("peek-close", "×", "close", () => closePeek())));
+  goBack() {
+    const from = this.trip && focused()?.terminal === this.trip.at ? this.trip.from : null;
+    this.trip = null;
+    if (!from || !spaces().some((s) => s.id === from.space)) {
+      notify({ title: "Nowhere to go back to", level: "info", timeout: 2000 });
+      return;
+    }
+    run("space.select", { id: from.space });
+    if (panes().some((p) => p.pane === from.pane)) {
+      run("tab.select", { id: from.tab });
+      run("pane.focus", { pane: from.pane });
+    }
   }
 
   // Herdr posts its own toasts for blocked and finished agents; tokyo-toast words them from
@@ -241,7 +213,6 @@ export default class AgentQueue extends View {
 
   render(cx) {
     const t = theme(), list = agents(), now = Date.now();
-    if (this.view === "peek") return this.renderPeek(t);
     track(list, cx);
     if (this.view === "pets") return this.renderPets(list, now);
     const { stuck } = queue(list, now);

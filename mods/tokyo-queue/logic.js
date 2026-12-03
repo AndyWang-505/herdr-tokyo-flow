@@ -7,3 +7,11 @@ export function buildQueue(list, elapsed) {
   const finished = longestFirst(list.filter((a) => a.status === "done"));
   return { waiting, stuck, finished, next: [...waiting, ...stuck, ...finished][0] ?? null };
 }
+
+// The next agent for cmd-i: the first in queue order not yet shown in this run of presses.
+// Once every one has been, the run starts over from the top.
+export function pickNext(order, current, shown) {
+  const fresh = order.find((a) => a.address !== current && !shown.has(a.address));
+  if (fresh) return { next: fresh, fresh: true };
+  return { next: order.find((a) => a.address !== current) ?? null, fresh: false };
+}
