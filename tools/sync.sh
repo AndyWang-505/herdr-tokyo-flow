@@ -9,6 +9,7 @@ mods=(tokyo-sidebar tokyo-queue tokyo-next-step tokyo-repo-popup tokyo-picker to
 mkdir -p "$repo/layouts" "$repo/mods" "$repo/tests"
 jq '.background = {"image": "layouts/tokyo-glass.jpg", "fit": "cover"}' "$home/layouts/tokyo-glass.json" >"$repo/layouts/tokyo-glass.json"
 cp "$home/backgrounds/tokyo-glass.jpg" "$repo/layouts/tokyo-glass.jpg"
+cp "$home/layouts/tokyo-glass.svg" "$repo/layouts/tokyo-glass.svg"
 for m in "${mods[@]}"; do
   rm -rf "${repo:?}/mods/$m"
   cp -R "$home/mods/$m" "$repo/mods/$m"

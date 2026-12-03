@@ -32,7 +32,7 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, bu
 
 Ask the agent in Herdr: “add https://github.com/AndyWang505/herdr-tokyo-flow”. It copies `layouts/` and `mods/`, merges `keys.json` into yours and switches to the layout.
 
-By hand: copy `layouts/tokyo-glass.json`, `layouts/tokyo-glass.jpg` and each folder in `mods/` into `~/.config/herdr-app/`, merge `keys.json` into your own, then run `layout.switch tokyo-glass` from the command palette.
+By hand: copy `layouts/tokyo-glass.json`, `layouts/tokyo-glass.jpg`, `layouts/tokyo-glass.svg` and each folder in `mods/` into `~/.config/herdr-app/`, merge `keys.json` into your own, then run `layout.switch tokyo-glass` from the command palette.
 
 Requirements:
 

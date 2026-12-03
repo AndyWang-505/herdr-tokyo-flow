@@ -274,5 +274,6 @@
     12,
     16
   ],
-  "toast": "tokyo-toast"
+  "toast": "tokyo-toast",
+  "preview": "layouts/tokyo-glass.svg"
 }
