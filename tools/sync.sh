@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Copies the layout, its mods and tools from a working Herdr home into this repo.
-# The layout's background is swapped for the generated image, so a personal wallpaper never ships.
+# The layout's background is swapped for the generated image, so a personal wallpaper never ships,
+# and the optional tokyo-git buttons (a separate mod, herdr-tokyo-git) are left out.
 set -euo pipefail
 home=${HERDR_HOME:-$HOME/.config/herdr-app}
 repo=$(cd "$(dirname "$0")/.." && pwd)
-mods=(tokyo-sidebar tokyo-queue tokyo-next-step tokyo-repo-popup tokyo-picker tokyo-toast)
+mods=(tokyo-sidebar tokyo-queue tokyo-next-step tokyo-picker tokyo-toast)
 
 mkdir -p "$repo/layouts" "$repo/mods" "$repo/tests"
-jq '.background = {"image": "layouts/tokyo-glass.jpg", "fit": "cover"}' "$home/layouts/tokyo-glass.json" >"$repo/layouts/tokyo-glass.json"
+jq '.background = {"image": "layouts/tokyo-glass.jpg", "fit": "cover"}
+  | walk(if type == "object" and has("children") then .children |= map(select(.content.mod? != "tokyo-git")) else . end)' \
+  "$home/layouts/tokyo-glass.json" >"$repo/layouts/tokyo-glass.json"
 cp "$home/backgrounds/tokyo-glass.jpg" "$repo/layouts/tokyo-glass.jpg"
 cp "$home/layouts/tokyo-glass.svg" "$repo/layouts/tokyo-glass.svg"
 for m in "${mods[@]}"; do

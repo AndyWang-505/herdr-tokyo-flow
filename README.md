@@ -11,7 +11,6 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, bu
 | `tokyo-sidebar` | Spaces as a tree: each space with its agents and tabs beneath, worktrees under their repo, PR badges, pinned spaces on top with `ctrl 1`… |
 | `tokyo-queue` | Agent pets in the sidebar, agent counts in the status bar, `cmd-i` to jump to the next agent that needs you, focus mode, background notifications, Dock badge, reopening agents after a restart |
 | `tokyo-next-step` | The next step for the current branch, worked out from the agent, the PR and CI: answer the agent, open a PR, fix CI, address review, merge… |
-| `tokyo-repo-popup` | `cmd-g` opens lazygit and `cmd-r` opens a branch review, each in a popup over the window |
 | `tokyo-picker` | `cmd-p` to go to any tab, space or agent |
 | `tokyo-toast` | Notifications in the same glass style, with focus mode applied |
 
@@ -22,8 +21,6 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, bu
 | `cmd-p` | Go to a tab, space or agent |
 | `cmd-i` | Next agent that needs you (closes when nothing is left) |
 | `cmd-shift-f` | Focus mode: only pinned spaces notify |
-| `cmd-g` | lazygit for the focused repo |
-| `cmd-r` | Review the branch (optional, see [Branch review](#branch-review)) |
 | `ctrl-1`… | Pinned spaces come first, so these show them |
 
 `cmd-p` replaces Herdr's own picker; the Herdr agent asks before it changes a key you already use.
@@ -37,28 +34,10 @@ By hand: copy `layouts/tokyo-glass.json`, `layouts/tokyo-glass.jpg`, `layouts/to
 Requirements:
 
 - `git` and the GitHub CLI `gh` (signed in) for PR badges and next steps.
-- `lazygit` for `cmd-g`. The popup layers the bundled Tokyo Night theme over your own lazygit config.
-- `cmd-r` needs the optional [branch review](#branch-review); without it the Review button stays hidden.
 
-## Branch review
+## Git and review
 
-`cmd-r` opens what the current branch changed since it forked from its base, in Neovim with [diffview](https://github.com/sindrets/diffview.nvim): `1` the branch diff, `2` the uncommitted changes, `3` the branch's commits. Files open read-only; `<space>ge` allows editing. When other worktrees of the repo have changes, a list asks which one to review, and quitting Neovim returns to it.
-
-It's optional. To install it:
-
-```sh
-extras/review/install.sh
-```
-
-It needs `git` and Neovim 0.10 or later, and uses `fzf` (the worktree list) and `gh` (the PR's base branch) when they are there. Neovim runs with its own config in `~/.config/tokyo-review` (`NVIM_APPNAME=tokyo-review`), so your own Neovim setup isn't touched. Run the script again to update.
-
-To use another tool instead, set `review_command` in `~/.config/herdr-app/mods/tokyo-repo-popup/mod.json`; it runs in the repo's folder:
-
-```json
-"settings": { "review_command": "nvim -c DiffviewOpen" }
-```
-
-`git difftool -d`, `tig` or `lazygit log` work too.
+The `cmd-g` lazygit popup and the `cmd-r` branch review come as a separate mod, [herdr-tokyo-git](https://github.com/AndyWang505/herdr-tokyo-git), so the layout stays light for people who don't want them. Installed, its Git and Review buttons sit at the right end of the tab bar.
 
 ## Background
 

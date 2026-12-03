@@ -2,8 +2,6 @@
   "global": {
     "cmd-p": "mod.open:tokyo-picker",
     "cmd-i": "tokyo-queue.next",
-    "cmd-shift-f": "tokyo-queue.focus",
-    "cmd-g": "tokyo-repo-popup.lazygit",
-    "cmd-r": "tokyo-repo-popup.review"
+    "cmd-shift-f": "tokyo-queue.focus"
   }
 }
