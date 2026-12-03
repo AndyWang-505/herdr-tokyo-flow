@@ -1,123 +1,113 @@
 # Tokyo Night Glass
 
-A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, built for running several coding agents at once: a spaces tree on the left, a strip of agent pets that shows who needs you, and a status bar that tells you the next step for the branch you are on.
+A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night colors, made for running several coding agents at once. See at a glance which agent needs you, jump to it with one key, and know what's next for every branch.
 
 ![Tokyo Night Glass](preview.png)
 
-## What's inside
+**Needs:** macOS, Herdr 0.1.18 or later, and the GitHub CLI `gh` (signed in) for PR badges and next steps.
 
-| Mod | What it does |
-|---|---|
-| `tokyo-sidebar` | Spaces as a tree: each space with its agents and tabs beneath, worktrees under their repo, PR badges, pinned spaces on top with `ctrl 1`… |
-| `tokyo-queue` | Agent pets in the sidebar, agent counts in the status bar, `cmd-i` to jump to the next agent that needs you, focus mode, background notifications, Dock badge, reopening agents after a restart |
-| `tokyo-next-step` | The next step for the current branch, worked out from the agent, the PR and CI: answer the agent, open a PR, fix CI, address review, merge… |
-| `tokyo-repo-popup` | `cmd-g` opens lazygit and `cmd-r` opens a branch review, each in a popup over the window |
-| `tokyo-picker` | `cmd-p` to go to any tab, space or agent |
-| `tokyo-toast` | Notifications in the same glass style, with focus mode applied |
+## What you get
 
-## Keys
-
-| Key | Action |
-|---|---|
-| `cmd-p` | Go to a tab, space or agent |
-| `cmd-i` | Next agent that needs you (closes when nothing is left) |
-| `cmd-shift-f` | Focus mode: only pinned spaces notify |
-| `cmd-g` | lazygit for the focused repo |
-| `cmd-r` | Review the branch (optional, see [Branch review](#branch-review)) |
-| `ctrl-1`… | Pinned spaces come first, so these show them |
-
-`cmd-p` replaces Herdr's own picker; the Herdr agent asks before it changes a key you already use.
+- **Every space as a tree.** Each space with its agents and tabs beneath, git worktrees under their repo, the branch and its PR (`#142`, green when open, purple when merged, red when CI fails).
+- **Agent pets.** A strip at the bottom of the sidebar with one pet per agent: a red `!` hops when it needs you, a green check when it's done, a spinner and minutes while it works. The ones waiting for you are numbered in the order `cmd-i` visits them.
+- **`cmd-i` jumps to the next agent that needs you.** It opens that agent in a popup; press again for the next one, and it closes when nothing is left.
+- **The next step for your branch,** in the status bar: answer the agent, open a PR, fix CI, address review, merge…
+- **Pinned spaces** stay on top and get `ctrl-1`, `ctrl-2`… **Focus mode** lets only pinned spaces notify you.
+- **Notifications that say what happened,** like `💬 shop-web · PROJ-150` with Claude's question underneath.
+- **Agents come back after a restart:** Claude Code, Codex, Gemini CLI and OpenCode reopen their conversation after a reboot.
+- **`cmd-p`** to go to any tab, space or agent.
 
 ## Install
 
-Ask the agent in Herdr: “add https://github.com/AndyWang505/herdr-tokyo-flow”. It copies `layouts/` and `mods/`, merges `keys.json` into yours and switches to the layout.
+**Ask an agent.** In any agent running in Herdr (Claude Code, Codex…), say:
 
-By hand: copy `layouts/tokyo-glass.json`, `layouts/tokyo-glass.jpg`, `layouts/tokyo-glass.svg` and each folder in `mods/` into `~/.config/herdr-app/`, merge `keys.json` into your own, then run `layout.switch tokyo-glass` from the command palette.
+```
+add https://github.com/AndyWang505/herdr-tokyo-flow
+```
 
-Requirements:
+It copies the layout and its mods, adds the keys (asking before it replaces one you use) and switches to it.
 
-- `git` and the GitHub CLI `gh` (signed in) for PR badges and next steps.
-- `lazygit` for `cmd-g`. The popup layers the bundled Tokyo Night theme over your own lazygit config.
-- `cmd-r` needs the optional [branch review](#branch-review); without it the Review button stays hidden.
-
-## Branch review
-
-`cmd-r` opens what the current branch changed since it forked from its base, in Neovim with [diffview](https://github.com/sindrets/diffview.nvim): `1` the branch diff, `2` the uncommitted changes, `3` the branch's commits. Files open read-only; `<space>ge` allows editing. When other worktrees of the repo have changes, a list asks which one to review, and quitting Neovim returns to it.
-
-It's optional. To install it:
+**Or by hand:**
 
 ```sh
-extras/review/install.sh
+git clone https://github.com/AndyWang505/herdr-tokyo-flow
+cd herdr-tokyo-flow
+cp layouts/tokyo-glass.* ~/.config/herdr-app/layouts/
+cp -R mods/tokyo-* ~/.config/herdr-app/mods/
 ```
 
-It needs `git` and Neovim 0.10 or later, and uses `fzf` (the worktree list) and `gh` (the PR's base branch) when they are there. Neovim runs with its own config in `~/.config/tokyo-review` (`NVIM_APPNAME=tokyo-review`), so your own Neovim setup isn't touched. Run the script again to update.
-
-To use another tool instead, set `review_command` in `~/.config/herdr-app/mods/tokyo-repo-popup/mod.json`; it runs in the repo's folder:
+Add these to the `"global"` section of `~/.config/herdr-app/keys.json`:
 
 ```json
-"settings": { "review_command": "nvim -c DiffviewOpen" }
+"cmd-p": "mod.open:tokyo-picker",
+"cmd-i": "tokyo-queue.next",
+"cmd-shift-f": "tokyo-queue.focus"
 ```
 
-`git difftool -d`, `tig` or `lazygit log` work too.
+`cmd-p` replaces Herdr's own picker. Then open **Settings → Look** and click the Tokyo Night Glass picture.
 
-## Background
+**To switch back,** pick another layout in Settings → Look. To remove it, delete `~/.config/herdr-app/layouts/tokyo-glass.*` and the `tokyo-*` folders in `~/.config/herdr-app/mods/`.
 
-The frosted-glass look comes from a blurred picture behind the window, not from live blur. The layout's root `background` is an image, the cards over it are semi-transparent (`#1a1b26cc`) and the terminals are fully transparent (`terminal_opacity: 0`), so the picture shows through everything.
+## Use it
 
-Why a picture that is already blurred: Herdr's `window_blur` blurs whatever is behind the window at a strength you can't set, and a busy desktop turns into a smear that makes text hard to read. A blurred picture looks the same every time, you pick how soft it is, and the window stays readable.
+| Key or action | What it does |
+|---|---|
+| `cmd-i` | Open the next agent that needs you; press again for the next |
+| `cmd-p` | Go to a tab, space or agent |
+| Hover a space, click the pin | Pin it to the top; click again to unpin |
+| `ctrl-1`, `ctrl-2`… | Show the first, second… space; pinned ones come first |
+| `cmd-shift-f` | Focus mode: only pinned spaces notify. Click “Focus” in the status bar to turn it off |
+| Click a pet or an agent row | Open that agent |
+| Click the next step | Check the PR and CI again |
 
-The layout ships with `layouts/tokyo-glass.jpg`, a generated Tokyo Night gradient. The preview above uses my desktop wallpaper, set up like this:
+## Optional extras
 
-1. Blur your wallpaper:
+### Git and review popups
 
-   ```sh
-   swift tools/blur-wallpaper.swift ~/Pictures/wallpaper.jpg ~/.config/herdr-app/layouts/my-wallpaper.jpg
-   ```
+`cmd-g` opens lazygit and `cmd-r` a review of the whole branch, each in a popup, from the separate mod [herdr-tokyo-git](https://github.com/AndyWang505/herdr-tokyo-git). Installed, its Git and Review buttons sit at the right end of the tab bar.
 
-   An optional third argument sets the blur radius: the default 20 keeps shapes, 40 leaves only colors. Busy or bright pictures read better with more blur.
-2. In `~/.config/herdr-app/layouts/tokyo-glass.json`, point the root background at it. Herdr applies the change when you save.
+### Claude Code hook
 
-   ```json
-   "background": { "image": "layouts/my-wallpaper.jpg", "fit": "cover" }
-   ```
+For notifications that quote Claude, and for reopening Claude's exact conversation after a restart:
 
-Using the same picture as your desktop wallpaper makes the window look see-through.
+```sh
+tools/install-claude-hook.sh
+```
 
-## Claude Code hook
+It copies `tools/claude-hook.sh` into `~/.config/herdr-app/tools/` and adds five hooks to `~/.claude/settings.json`, after backing it up; running it again adds nothing twice. It needs `jq`. Outside Herdr the hook does nothing. Without it, notifications use plain sentences (“Claude Code finished”), and Codex, Gemini CLI and OpenCode reopen without any setup.
 
-One hook script, `tools/claude-hook.sh`, does two things for Claude Code:
+### Your own wallpaper
 
-- **Notifications that say what happened.** Herdr's toasts for an agent read like `💬 shop-web · PROJ-150 a11y` with Claude's question underneath, or `✅ …` with the first line of its reply, or `⚠️ …` with the API error. Without the hook they still show, with a plain sentence such as “Claude Code finished”.
-- **Reopening conversations after a restart**, described below.
+The glass look comes from a blurred picture behind the window. The layout ships with a generated Tokyo Night gradient; the preview above uses my desktop wallpaper. To use yours:
 
-Copy `tools/claude-hook.sh` to `~/.config/herdr-app/tools/` and add it to `~/.claude/settings.json`. It needs `jq`; outside Herdr it does nothing.
+```sh
+swift tools/blur-wallpaper.swift ~/Pictures/wallpaper.jpg ~/.config/herdr-app/layouts/my-wallpaper.jpg
+```
+
+then set the root `background` in `~/.config/herdr-app/layouts/tokyo-glass.json`; Herdr applies it when you save:
 
 ```json
-{
-  "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" record", "timeout": 5 }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" stop", "timeout": 5 }] }],
-    "Notification": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" ask", "timeout": 5 }] }],
-    "StopFailure": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" failed", "timeout": 5 }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" end", "timeout": 5 }] }]
-  }
-}
+"background": { "image": "layouts/my-wallpaper.jpg", "fit": "cover" }
 ```
 
-## Reopen agents after a restart
+A third argument to the script sets the blur: the default 20 keeps shapes, 40 leaves only colors. Using your desktop's own picture makes the window look see-through.
 
-Herdr brings terminals back in place after a reboot or a core crash, but as a shell. `tokyo-queue` reopens the agent that was running there:
+<details><summary>How it's built</summary>
 
-- Claude Code: the exact conversation, with `claude --resume`, once the [Claude Code hook](#claude-code-hook) is set up.
-- Codex, Gemini CLI and OpenCode: the latest conversation in that folder, with no setup.
+| Mod | Role |
+|---|---|
+| `tokyo-sidebar` | The spaces tree, pins, worktree nesting, PR badges |
+| `tokyo-queue` | Pets, status bar counts, `cmd-i`, focus mode, toast wording, Dock badge, reopening agents |
+| `tokyo-next-step` | The next step and PR state per branch (`gh`) |
+| `tokyo-picker` | `cmd-p` |
+| `tokyo-toast` | Notifications in the glass style |
 
-A conversation you end yourself (`/exit`, `ctrl-c`, `/clear`) is not reopened.
+The mods share state through Herdr's shared store: `tokyo.pinned`, `tokyo.focus`, `tokyo.pr` and `tokyo.alerts`. The cards are semi-transparent and the terminals fully transparent over a pre-blurred picture, rather than Herdr's live `window_blur`, whose strength can't be set. [RECIPE.md](RECIPE.md) describes the whole build.
 
-## Develop
-
-- `tools/sync.sh` copies the layout and mods from a working Herdr home into this repo and swaps the background for the generated one.
+- `tools/sync.sh` copies the layout and mods from a working Herdr home into this repo.
 - `npm test` runs the tests for the queue order, next steps and sidebar rules.
-- `tools/tokyo-glass-bg.swift` generates the background.
+- `tools/tokyo-glass-bg.swift` generates the shipped background.
+</details>
 
 ## Credits
 

@@ -89,20 +89,6 @@
                     "weight": 1
                   },
                   "window_drag": true
-                },
-                {
-                  "id": "tokyo-repo-popup-buttons",
-                  "type": "block",
-                  "content": {
-                    "mod": "tokyo-repo-popup",
-                    "props": {
-                      "role": "buttons"
-                    }
-                  },
-                  "size": {
-                    "px": 136
-                  },
-                  "window_drag": true
                 }
               ],
               "size": {
@@ -155,6 +141,13 @@
                           "type": "block",
                           "content": {
                             "mod": "files"
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes"
                           }
                         }
                       ],

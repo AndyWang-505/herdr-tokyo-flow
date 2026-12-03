@@ -18,9 +18,5 @@ agents beneath was informed by Better Sidebar by Tawsif Aqib
 (https://github.com/munza/herdr-mods), licensed under the Apache License,
 Version 2.0.
 
-mods/tokyo-repo-popup/tokyonight_moon.yml is the Tokyo Night Moon lazygit theme
-from tokyonight.nvim by Folke Lemaitre (https://github.com/folke/tokyonight.nvim),
-licensed under the Apache License, Version 2.0.
-
 mods/tokyo-queue/bell-off.svg is the "bell-off" icon from Lucide
 (https://lucide.dev), licensed under the ISC License.
