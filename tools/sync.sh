@@ -14,7 +14,7 @@ for m in "${mods[@]}"; do
   cp -R "$home/mods/$m" "$repo/mods/$m"
   rm -f "$repo/mods/$m"/*.d.ts "$repo/mods/$m/jsconfig.json"
 done
-cp "$home/tools/claude-resume-hook.sh" "$home/tools/tokyo-glass-bg.swift" "$home/tools/blur-wallpaper.swift" "$repo/tools/"
+cp "$home/tools/claude-hook.sh" "$home/tools/tokyo-glass-bg.swift" "$home/tools/blur-wallpaper.swift" "$repo/tools/"
 for t in "$home"/tools/tests/*.mjs; do
   sed 's|\.\./\.\./mods/|../mods/|' "$t" >"$repo/tests/$(basename "$t")"
 done
