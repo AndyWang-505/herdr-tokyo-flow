@@ -1,8 +1,9 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, spaces, window, focused, run, hc, exec, notify, setBadge, nextCommand, props, shared, setShared, openOverlay, closeOverlay, theme } from "herdr";
+import { agents, spaces, focused, run, hc, exec, notify, setBadge, nextCommand, props, shared, setShared, openOverlay, closeOverlay, watchFolder, theme } from "herdr";
 import { buildQueue } from "./logic.js";
 import { resumeAgents } from "./resume.js";
+import { notesDir, loadNotes, alertFor } from "./alerts.js";
 
 // Start time of each agent's current status, from the core's status_ms; the first-seen time until it arrives.
 const since = new Map();
@@ -42,21 +43,10 @@ function nameOf(a) {
   return a.pane_name ?? (telling ? title : a.tab_name || a.app || a.address);
 }
 
-const quote = (s) => String(s).replace(/["\\]/g, "\\$&");
-
 // Focus mode: only agents in pinned spaces notify; the rest still show in the pets and the Dock badge.
 const focusing = () => shared("tokyo.focus") === true;
 const quiet = (a) => focusing() && !(shared("tokyo.pinned") ?? []).includes(a?.space);
 
-function tell(title, body, a) {
-  if (quiet(a)) return;
-  if (!window()?.active && window()?.platform === "macos") {
-    exec("osascript", ["-e", `display notification "${quote(body)}" with title "${quote(title)}"`]).catch(() => {});
-    return;
-  }
-  const icon = a?.program?.tint ? undefined : a?.program?.icon;
-  notify({ title, body, level: "warning", icon, action: a && { name: "terminal.peek", args: { terminal: a.address } } });
-}
 
 // The agent shown in the peek popup; one at a time.
 let peeking = null;
@@ -104,10 +94,18 @@ export default class AgentQueue extends View {
     this.view = p.view ?? "status";
     if (this.view === "peek") return (this.address = p.address);
     if (this.view === "pets") return cx.timer.every(30000, (cx) => cx.notify());
-    this.last = null;
     this.stuckSeen = new Set();
     this.badge = -1;
+    this.notes = {};
     cx.timer.every(15000, (cx) => cx.notify());
+    cx.spawn(async (cx) => {
+      await exec("mkdir", ["-p", notesDir()]).catch(() => {});
+      for (;;) {
+        this.notes = await loadNotes();
+        cx.notify();
+        await watchFolder(notesDir());
+      }
+    });
     const resume = () => cx.spawn(async () => { await resumeAgents(agents()); });
     resume();
     cx.timer.every(60000, resume);
@@ -156,25 +154,23 @@ export default class AgentQueue extends View {
         .child(action("peek-close", "×", "close", () => closePeek())));
   }
 
-  announce(list, stuck) {
+  // Herdr posts its own toasts for blocked and finished agents; tokyo-toast words them from
+  // `tokyo.alerts`. Agents stuck for 20 minutes get a toast from here.
+  announce(list, stuck, cx) {
+    const now = Date.now();
     const waiting = list.filter((a) => a.status === "blocked").length;
     if (waiting !== this.badge) { this.badge = waiting; setBadge(waiting ? String(waiting) : null); }
+
+    const alerts = {};
+    for (const a of list) if (a.status === "blocked" || a.status === "done") alerts[a.address] = alertFor(a, nameOf(a), this.notes[a.address], now);
+    if (JSON.stringify(alerts) !== JSON.stringify(shared("tokyo.alerts") ?? {})) cx.spawn(async () => setShared("tokyo.alerts", alerts));
 
     for (const a of stuck) {
       if (this.stuckSeen.has(a.address)) continue;
       this.stuckSeen.add(a.address);
-      tell(`${nameOf(a)} may be stuck`, `Working for over 20 minutes in ${a.space_name}`, a);
+      if (!quiet(a)) notify({ ...alertFor(a, nameOf(a), null, now, true), level: "warning", action: { name: "terminal.peek", args: { terminal: a.address } } });
     }
     for (const address of this.stuckSeen) if (!stuck.some((a) => a.address === address)) this.stuckSeen.delete(address);
-
-    const before = this.last;
-    this.last = new Map(list.map((a) => [a.address, a.status]));
-    if (!before || window()?.active) return;
-    for (const a of list) {
-      if (before.get(a.address) === a.status) continue;
-      if (a.status === "blocked") tell(`${nameOf(a)} needs you`, a.space_name, a);
-      else if (a.status === "done") tell(`${nameOf(a)} finished`, a.space_name, a);
-    }
   }
 
   renderPets(list, now) {
@@ -249,7 +245,7 @@ export default class AgentQueue extends View {
     track(list, cx);
     if (this.view === "pets") return this.renderPets(list, now);
     const { stuck } = queue(list, now);
-    this.announce(list, stuck);
+    this.announce(list, stuck, cx);
 
     const space = spaces().find((s) => s.active);
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/workspace-chrome/${icon}.svg`).size(13)).child(text);

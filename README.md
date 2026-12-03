@@ -83,23 +83,32 @@ The layout ships with `layouts/tokyo-glass.jpg`, a generated Tokyo Night gradien
 
 Using the same picture as your desktop wallpaper makes the window look see-through.
 
+## Claude Code hook
+
+One hook script, `tools/claude-hook.sh`, does two things for Claude Code:
+
+- **Notifications that say what happened.** Herdr's toasts for an agent read like `💬 shop-web · PROJ-150 a11y` with Claude's question underneath, or `✅ …` with the first line of its reply, or `⚠️ …` with the API error. Without the hook they still show, with a plain sentence such as “Claude Code finished”.
+- **Reopening conversations after a restart**, described below.
+
+Copy `tools/claude-hook.sh` to `~/.config/herdr-app/tools/` and add it to `~/.claude/settings.json`. It needs `jq`; outside Herdr it does nothing.
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" record", "timeout": 5 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" stop", "timeout": 5 }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" ask", "timeout": 5 }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" failed", "timeout": 5 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-hook.sh\" end", "timeout": 5 }] }]
+  }
+}
+```
+
 ## Reopen agents after a restart
 
 Herdr brings terminals back in place after a reboot or a core crash, but as a shell. `tokyo-queue` reopens the agent that was running there:
 
-- Claude Code: the exact conversation, with `claude --resume`. Add this hook to `~/.claude/settings.json` so each conversation is recorded:
-
-  ```json
-  {
-    "hooks": {
-      "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-resume-hook.sh\" record", "timeout": 5 }] }],
-      "Stop": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-resume-hook.sh\" record", "timeout": 5 }] }],
-      "SessionEnd": [{ "hooks": [{ "type": "command", "command": "\"$HOME/.config/herdr-app/tools/claude-resume-hook.sh\" end", "timeout": 5 }] }]
-    }
-  }
-  ```
-
-  and copy `tools/claude-resume-hook.sh` to `~/.config/herdr-app/tools/`. It needs `jq`. Outside Herdr the hook does nothing.
+- Claude Code: the exact conversation, with `claude --resume`, once the [Claude Code hook](#claude-code-hook) is set up.
 - Codex, Gemini CLI and OpenCode: the latest conversation in that folder, with no setup.
 
 A conversation you end yourself (`/exit`, `ctrl-c`, `/clear`) is not reopened.

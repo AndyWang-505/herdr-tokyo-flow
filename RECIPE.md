@@ -26,15 +26,15 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 - **Focus mode (`cmd-shift-f`):** only agents in pinned spaces raise toasts or system notifications. The status bar turns light blue with a “Focus” chip; click it to turn off.
 - **Next step:** from the agent's status, the PR (`gh pr list --state all --head <branch>`) and CI: Answer the agent, Agent working, Open a PR, Mark ready for review, Fix CI, Address review, Wait for CI, Merge, Waiting for review, Merged: switch branch, Remove the worktree. Accent when it is yours to do. Click to check again. Main branches show nothing.
 - **Popups:** `cmd-g` lazygit and `cmd-r` review open at 88% of the window with a title bar naming repo and branch and the keys that close them. Outside a git folder a chooser lists the repos the spaces work in, with ↑↓, enter and esc.
-- **Notifications:** while the window is in the background, blocked and finished agents and agents stuck 20 minutes post macOS notifications; the Dock badge counts blocked agents.
-- **After a restart:** a terminal Herdr restored as a shell gets its agent back: Claude Code with `claude --resume <session>` (recorded by `tools/claude-resume-hook.sh`), Codex, Gemini CLI and OpenCode with their resume-latest commands.
+- **Notifications:** Herdr's toasts for blocked and finished agents read `💬 <space> · <agent>` / `✅` / `⚠️` with what Claude asked or replied (from `tools/claude-hook.sh`); agents stuck 20 minutes get a toast too; the Dock badge counts blocked agents.
+- **After a restart:** a terminal Herdr restored as a shell gets its agent back: Claude Code with `claude --resume <session>` (recorded by `tools/claude-hook.sh`), Codex, Gemini CLI and OpenCode with their resume-latest commands.
 
 ## Built from
 
 - Root row (`toast: "tokyo-toast"`) → `sidebar` column [`brand` block, `lists` block (`tokyo-sidebar`), `pets` block (`tokyo-queue` `{view: "pets"}`), `sidebar-footer` block] and `work` column → `editor` column [`tab-bar` row (`tabs`, `tokyo-repo-popup` `{role: "buttons"}`), `work-body` row (`main` block with the active tab, hidden `panel` column with a `files` stack), `status` row (`tokyo-queue`, `tokyo-next-step`)].
-- Shared state: `tokyo.pinned` (space ids, written by the sidebar), `tokyo.focus` (focus mode, written by the queue), `tokyo.pr` (PR per space, written by next-step), Herdr's `space.colors`.
+- Shared state: `tokyo.pinned` (space ids, written by the sidebar), `tokyo.focus` (focus mode, written by the queue), `tokyo.pr` (PR per space, written by next-step), `tokyo.alerts` (toast wording per agent, written by the queue), Herdr's `space.colors`.
 - Herdr functions: `spaces`, `agents`, `panes`, `focused`, `shared`/`setShared`, `run` (`space.select`, `space.move`, `space.new`, `tab.select`, `pane.focus`, `agent.focus`, `mod.open`), `openOverlay`, `notify`, `setBadge`, `setAgentOrder`, `exec`, `hc` (`get`, `label`, `run`, `kill`, `ls`, `send`).
-- Programs: `git`, `gh`, `lazygit`, `osascript`; for `cmd-r`, the `review_command` setting or the optional review in `extras/review` (`review.sh` with Neovim, diffview and fzf).
+- Programs: `git`, `gh`, `lazygit`; for `cmd-r`, the `review_command` setting or the optional review in `extras/review` (`review.sh` with Neovim, diffview and fzf).
 - Shipped mods used: `workspace-chrome`, `tabs`, `pane`, `files`, `menu`, and icons from `mods/workspace-chrome/`.
 
 ## Watch out

@@ -18,7 +18,10 @@ export default class TokyoToast extends View {
 
   render() {
     if (this.dropped) return div();
-    const t = theme(), p = props() ?? {};
+    const t = theme(), given = props() ?? {};
+    // An agent's toast takes tokyo-queue's wording: "<mark> <space> · <agent>" and what Claude said.
+    const alert = shared("tokyo.alerts")?.[given.action?.args?.terminal];
+    const p = alert ? { ...given, ...alert } : given;
     const color = t[BAR[p.level] ?? "accent"];
     const login = LOGIN.exec(p.body ?? "");
     const command = login ? `hc machine login ${login[1]}` : null;

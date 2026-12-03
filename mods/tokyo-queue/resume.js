@@ -34,7 +34,7 @@ function command(rec) {
 
 // Keeps a record per terminal of the agent running in it, and reopens that agent after Herdr
 // restores the terminal from a loss (reboot, core crash): a restored terminal has a new first
-// process and sits at a shell. Claude's records come from tools/claude-resume-hook.sh with the
+// process and sits at a shell. Claude's records come from tools/claude-hook.sh with the
 // exact session; the others are recorded here. Quitting the agent forgets its record.
 export async function resumeAgents(list) {
   const recs = await records();
