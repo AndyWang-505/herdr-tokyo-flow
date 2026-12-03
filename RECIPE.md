@@ -35,6 +35,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 - Shared state: `tokyo.pinned` (space ids, written by the sidebar), `tokyo.focus` (focus mode, written by the queue), `tokyo.pr` (PR per space, written by next-step), `tokyo.alerts` (toast wording per agent, written by the queue), Herdr's `space.colors`.
 - Herdr functions: `spaces`, `agents`, `panes`, `focused`, `shared`/`setShared`, `run` (`space.select`, `space.move`, `space.new`, `tab.select`, `pane.focus`, `agent.focus`, `mod.open`), `openOverlay`, `notify`, `setBadge`, `setAgentOrder`, `exec`, `hc` (`get`, `label`, `run`, `kill`, `ls`, `send`).
 - Programs: `git`, `gh`, `lazygit`; for `cmd-r`, the `review_command` setting or the optional review in `extras/review` (`review.sh` with Neovim, diffview and fzf).
+- Art: `layouts/tokyo-glass.jpg` (the generated wallpaper, `tools/tokyo-glass-bg.swift`) and `layouts/tokyo-glass.svg`, the 320×200 thumbnail Herdr's settings show for the layout (root `"preview"`).
 - Shipped mods used: `workspace-chrome`, `tabs`, `pane`, `files`, `menu`, and icons from `mods/workspace-chrome/`.
 
 ## Watch out
