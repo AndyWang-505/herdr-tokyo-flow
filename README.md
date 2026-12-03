@@ -23,7 +23,7 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, bu
 | `cmd-i` | Next agent that needs you (closes when nothing is left) |
 | `cmd-shift-f` | Focus mode: only pinned spaces notify |
 | `cmd-g` | lazygit for the focused repo |
-| `cmd-r` | Review the branch (needs `review.sh`, see below) |
+| `cmd-r` | Review the branch (optional, see [Branch review](#branch-review)) |
 | `ctrl-1`… | Pinned spaces come first, so these show them |
 
 `cmd-p` replaces Herdr's own picker; the Herdr agent asks before it changes a key you already use.
@@ -38,7 +38,27 @@ Requirements:
 
 - `git` and the GitHub CLI `gh` (signed in) for PR badges and next steps.
 - `lazygit` for `cmd-g`. The popup layers the bundled Tokyo Night theme over your own lazygit config.
-- `cmd-r` runs `~/.config/tmux/scripts/review.sh` from [my dotfiles](https://github.com/AndyWang505/dotfiles) (Neovim with diffview). Without it the Review button stays hidden.
+- `cmd-r` needs the optional [branch review](#branch-review); without it the Review button stays hidden.
+
+## Branch review
+
+`cmd-r` opens what the current branch changed since it forked from its base, in Neovim with [diffview](https://github.com/sindrets/diffview.nvim): `1` the branch diff, `2` the uncommitted changes, `3` the branch's commits. Files open read-only; `<space>ge` allows editing. When other worktrees of the repo have changes, a list asks which one to review, and quitting Neovim returns to it.
+
+It's optional. To install it:
+
+```sh
+extras/review/install.sh
+```
+
+It needs `git` and Neovim 0.10 or later, and uses `fzf` (the worktree list) and `gh` (the PR's base branch) when they are there. Neovim runs with its own config in `~/.config/tokyo-review` (`NVIM_APPNAME=tokyo-review`), so your own Neovim setup isn't touched. Run the script again to update.
+
+To use another tool instead, set `review_command` in `~/.config/herdr-app/mods/tokyo-repo-popup/mod.json`; it runs in the repo's folder:
+
+```json
+"settings": { "review_command": "nvim -c DiffviewOpen" }
+```
+
+`git difftool -d`, `tig` or `lazygit log` work too.
 
 ## Background
 

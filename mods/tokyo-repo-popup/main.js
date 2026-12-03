@@ -1,8 +1,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { focused, panes, spaces, terminals, agents, layout, hc, exec, home, appHome, openOverlay, closeOverlay, notify, nextCommand, setShared, shared, props, theme } from "herdr";
+import { focused, panes, spaces, terminals, agents, layout, hc, exec, readTextFile, home, appHome, openOverlay, closeOverlay, notify, nextCommand, setShared, shared, props, theme } from "herdr";
 
-const REVIEW_SCRIPT = () => `${home()}/.config/tmux/scripts/review.sh`;
 
 // close: the keys that quit the program, which closes its popup.
 const TOOLS = {
@@ -79,19 +78,29 @@ async function killOrphans() {
   for (const t of JSON.parse(r.stdout).terminals ?? []) await hc(["kill", t.address]).catch(() => {});
 }
 
-// Review needs the review.sh script from the author's dotfiles; without it the button stays hidden.
-let reviewReady = null;
-async function hasReview() {
-  if (reviewReady === null) reviewReady = (await exec("test", ["-x", REVIEW_SCRIPT()]).catch(() => null))?.code === 0;
-  return reviewReady;
+// How cmd-r reviews: `review_command` in this mod's mod.json settings (any shell command), else
+// the review.sh that extras/review/install.sh puts in Herdr's tools, else the author's dotfiles
+// copy. With none of them the Review button stays hidden. Looked up once per load.
+let review;
+async function reviewCommand() {
+  if (review !== undefined) return review;
+  let custom = null;
+  try { custom = JSON.parse((await readTextFile(`${appHome()}/mods/tokyo-repo-popup/mod.json`)) ?? "{}").settings?.review_command || null; } catch {}
+  if (custom) return (review = { argv: ["sh", "-c", custom], close: [] });
+  for (const path of [`${appHome()}/tools/review/review.sh`, `${home()}/.config/tmux/scripts/review.sh`]) {
+    if ((await exec("test", ["-x", path]).catch(() => null))?.code === 0) return (review = { argv: [path], close: TOOLS.review.close });
+  }
+  return (review = null);
 }
 
 async function launch(tool, root, on) {
-  if (tool === "review" && !(await hasReview())) return notify({ title: "Review needs review.sh", body: REVIEW_SCRIPT(), level: "info" });
-  if (tool === "review" && on) return notify({ title: "Review runs on this computer only", body: "review.sh lives in the local dotfiles", level: "info" });
+  if (tool === "review" && !(await reviewCommand())) {
+    return notify({ title: "Review isn't set up", body: "Run extras/review/install.sh, or set review_command in mods/tokyo-repo-popup/mod.json", level: "info" });
+  }
+  if (tool === "review" && on) return notify({ title: "Review runs on this computer only", body: "The review setup lives on this computer", level: "info" });
   if (await stillRunning()) return;
   await killOrphans();
-  const argv = tool === "review" ? [REVIEW_SCRIPT()] : await lazygitArgv(on);
+  const argv = tool === "review" ? review.argv : await lazygitArgv(on);
   const args = ["run", "--bg", "--json", "--rm", "--no-parent", "--label", LABEL, "--cwd", root];
   if (on) args.push("--on", on);
   const r = await hc([...args, ...argv]);
@@ -109,7 +118,7 @@ async function show(tool, root, on, address) {
     kind: "dialog", modal: true, width: 0.88, height: 0.88, frame: "none",
     layout: { id: `repo-${tool}`, type: "column", background: "popover", radius: 12, shadow: "lg",
       border: { width: 1, color: "border" }, children: [
-      { id: "tokyo-repo-popup-title", type: "block", size: { px: 30 }, content: { mod: "tokyo-repo-popup", props: { role: "title", tool, address, text: [TOOLS[tool].label, on, name, branch].filter(Boolean).join(" · ") } } },
+      { id: "tokyo-repo-popup-title", type: "block", size: { px: 30 }, content: { mod: "tokyo-repo-popup", props: { role: "title", tool, address, close: tool === "review" ? review.close : TOOLS[tool].close, text: [TOOLS[tool].label, on, name, branch].filter(Boolean).join(" · ") } } },
       { id: "tokyo-repo-popup-term", type: "block", content: { terminal: address } },
     ] },
   });
@@ -162,7 +171,7 @@ export default class RepoPopup extends View {
     }
     if (this.role !== "buttons") return;
     this.syncPanels();
-    cx.spawn(async (cx) => { await hasReview(); cx.notify(); });
+    cx.spawn(async (cx) => { await reviewCommand(); cx.notify(); });
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
@@ -221,10 +230,10 @@ export default class RepoPopup extends View {
   render() {
     const t = theme(), p = props() ?? {};
     if (this.role === "title") {
-      const keys = TOOLS[p.tool].close.flatMap((k, i) => (i ? [div().text_color(t.dim).child("/"), keycap(t, k)] : [keycap(t, k)]));
+      const keys = (p.close ?? TOOLS[p.tool].close).flatMap((k, i) => (i ? [div().text_color(t.dim).child("/"), keycap(t, k)] : [keycap(t, k)]));
       return h_flex().size_full().px(12).items_center().gap(8).bg(t.surface).border_b(1).border_color(t.border).text_size(12)
         .child(svg(TOOLS[p.tool].icon).size(13)).child(div().truncate().text_color(t.foreground).child(p.text ?? ""))
-        .child(div().flex_1()).child(h_flex().gap(5).items_center().text_size(11).text_color(t.dim).children(keys).child("close"));
+        .child(div().flex_1()).when(keys.length > 0, (e) => e.child(h_flex().gap(5).items_center().text_size(11).text_color(t.dim).children(keys).child("close")));
     }
     if (this.role === "pick") return this.renderPick(t, p);
     this.syncPanels();
@@ -233,6 +242,6 @@ export default class RepoPopup extends View {
       .on_click((_e, cx) => cx.spawn(async () => { await open(tool); }))
       .child(svg(TOOLS[tool].icon).size(14)).child(TOOLS[tool].label);
     return h_flex().size_full().pr(4).gap(3).items_center().justify_end().border_b(1).border_color(t.border)
-      .child(button("lazygit")).when(reviewReady === true, (e) => e.child(button("review")));
+      .child(button("lazygit")).when(Boolean(review), (e) => e.child(button("review")));
   }
 }
