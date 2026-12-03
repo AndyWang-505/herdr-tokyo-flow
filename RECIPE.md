@@ -13,8 +13,8 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
   - Agent pets, 136px (`tokyo-queue`, `view: "pets"`). Header “Agents” and “N need you” in `#ff757f`. Up to five 64px cells: a status bubble, the agent's program icon at 28px, a shadow bar and the name in 10px. Queued agents carry their cmd-i position (1, 2, 3). Past five agents the last cell shows `+N`.
   - Footer, 69px (`workspace-chrome` footer): Settings, Add machine.
 - **Work card** (right): same glass background, border, radius and shadow.
-  - Tab bar, 42px: Herdr's `tabs`, with its `+` and Files panel buttons on the right. The optional `tokyo-git` mod (herdr-tokyo-git) adds Git and Review buttons there.
-  - Body: 6px padding; terminals framed with 1px `#82aaff33` borders, radius 10, focused `#82aaff80`, 30px pane header. A hidden 340px Files panel can slide in on the right.
+  - Tab bar, 42px: Herdr's `tabs`, with its `+`, Files and Changes buttons on the right. The optional `tokyo-git` mod (herdr-tokyo-git) adds Git and Review buttons after them.
+  - Body: 6px padding; terminals framed with 1px `#82aaff33` borders, radius 10, focused `#82aaff80`, 30px pane header. A hidden 340px side panel (Herdr's Files or Changes) can slide in on the right.
   - Status bar, 28px: “This computer”, the branch, colored agent counts (`tokyo-queue`); on the right, 440px, the ticket, an arrow and the next step (`tokyo-next-step`), then “⌘⇧P commands”.
 - **Popups:** solid `#1e2030`, radius 12, 1px border, large shadow. Key hints sit in small key boxes (1px border, radius 4, 10px text).
 
@@ -30,7 +30,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 
 ## Built from
 
-- Root row (`toast: "tokyo-toast"`) → `sidebar` column [`brand` block, `lists` block (`tokyo-sidebar`), `pets` block (`tokyo-queue` `{view: "pets"}`), `sidebar-footer` block] and `work` column → `editor` column [`tab-bar` row (`tabs`), `work-body` row (`main` block with the active tab, hidden `panel` column with a `files` stack), `status` row (`tokyo-queue`, `tokyo-next-step`)].
+- Root row (`toast: "tokyo-toast"`) → `sidebar` column [`brand` block, `lists` block (`tokyo-sidebar`), `pets` block (`tokyo-queue` `{view: "pets"}`), `sidebar-footer` block] and `work` column → `editor` column [`tab-bar` row (`tabs`), `work-body` row (`main` block with the active tab, hidden `panel` column with a `panel-body` stack of `files` and `changes`), `status` row (`tokyo-queue`, `tokyo-next-step`)].
 - Shared state: `tokyo.pinned` (space ids, written by the sidebar), `tokyo.focus` (focus mode, written by the queue), `tokyo.pr` (PR per space, written by next-step), `tokyo.alerts` (toast wording per agent, written by the queue), Herdr's `space.colors`.
 - Herdr functions: `spaces`, `agents`, `panes`, `focused`, `shared`/`setShared`, `run` (`space.select`, `space.move`, `space.new`, `tab.select`, `pane.focus`, `agent.focus`, `mod.open`), `openOverlay`, `notify`, `setBadge`, `setAgentOrder`, `exec`, `hc` (`get`, `label`, `run`, `kill`, `ls`, `send`).
 - Programs: `git`, `gh`.
@@ -39,7 +39,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 
 ## Watch out
 
-- `tokyo-sidebar` keeps the tab bar's panel buttons (shared `workspace.panels`) to the panels this layout has, so no Changes button points at a missing panel.
+- The side panel stack has both Herdr panels, `files` and `changes`, because the tab bar shows a button for each; a missing one makes its button fail.
 - Write a mod's `mod.json` (`"place": "none"`) before its `main.js`: Herdr places a mod it finds without one into the layout.
 - A popup at any transparency lets the terminal text behind show through; keep popups solid.
 - Reloading a mod closes the overlays it opened.

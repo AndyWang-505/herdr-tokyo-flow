@@ -3,7 +3,7 @@
 # The layout's background is swapped for the generated image, so a personal wallpaper never ships,
 # and the optional tokyo-git buttons (a separate mod, herdr-tokyo-git) are left out.
 set -euo pipefail
-home=${HERDR_HOME:-$HOME/.config/herdr-app}
+home=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 mods=(tokyo-sidebar tokyo-queue tokyo-next-step tokyo-picker tokyo-toast)
 

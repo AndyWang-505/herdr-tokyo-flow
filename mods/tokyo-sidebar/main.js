@@ -1,25 +1,12 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, panes, run, exec, shared, setShared, openOverlay, setAgentOrder, layout, theme } from "herdr";
+import { spaces, agents, panes, run, exec, shared, setShared, openOverlay, setAgentOrder, theme } from "herdr";
 import { agentName, shortDuration, worktreeParents, arrange, moves, children } from "./logic.js";
 
 const AVATAR = { ansi6: "#4fd6be", ansi3: "#ff966c", ansi4: "#82aaff", ansi5: "#c099ff", ansi2: "#c3e88d", ansi1: "#ff757f" };
 const ROW = 30;
 const icon = (name) => `mods/workspace-chrome/${name}.svg`;
 const pinsOf = () => shared("tokyo.pinned") ?? [];
-
-function findNode(node, id) {
-  if (node?.id === id) return node;
-  for (const child of node?.children ?? []) {
-    const found = findNode(child, id);
-    if (found) return found;
-  }
-  return null;
-}
-
-// The tab bar's panel buttons: only the side panels this layout has, so none points at a
-// panel that isn't there.
-const layoutPanels = () => (findNode(layout(), "panel-body")?.children ?? []).map((c) => c.id).filter((id) => id !== "changes");
 
 function programIcon(p, size, t) {
   if (!p?.icon) return div().w(size).flex_none();
@@ -110,12 +97,8 @@ export default class TokyoSidebar extends View {
     const reorder = steps.length > 0 && orderKey !== this.ordered;
     if (reorder) this.ordered = orderKey;
 
-    const panels = layoutPanels();
-    const panelsStale = JSON.stringify(shared("workspace.panels")) !== JSON.stringify(panels);
-
-    if (!missing.length && !stalePins && !reorder && !panelsStale) return;
+    if (!missing.length && !stalePins && !reorder) return;
     cx.spawn(async () => {
-      if (panelsStale) setShared("workspace.panels", panels);
       if (stalePins) setShared("tokyo.pinned", pins.filter((id) => ids.has(id)));
       if (missing.length) {
         const next = { ...colors };
