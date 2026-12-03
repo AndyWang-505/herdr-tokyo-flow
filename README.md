@@ -57,7 +57,7 @@ Add these to the `"global"` section of `~/.config/herdr-app/keys.json`:
 | Hover a space, click the pin | Pin it to the top; click again to unpin |
 | `ctrl-1`, `ctrl-2`… | Show the first, second… space; pinned ones come first |
 | `cmd-shift-f` | Focus mode: only pinned spaces notify. Click “Focus” in the status bar to turn it off |
-| Click a pet or an agent row | Open that agent |
+| Click a pet or an agent row | Switch to that agent |
 | Click the next step | Check the PR and CI again |
 
 ## Optional extras

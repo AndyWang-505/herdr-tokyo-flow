@@ -209,7 +209,7 @@ export default class AgentQueue extends View {
         .when(turn !== null, (e) => e.child(div().absolute().top(3).left(4).text_size(10).font_bold().text_color(t.dim).child(String(turn))));
     const pet = (a) => {
       const here = a.address === current, at = first.indexOf(a);
-      return cell(`pet-${a.address}`, `${nameOf(a)} · ${a.space_name}`, () => peek(a), {
+      return cell(`pet-${a.address}`, `${nameOf(a)} · ${a.space_name}`, () => run("agent.focus", { terminal: a.address }), {
         top: bubble(a, look(a)),
         body: creature(a).when(a.status === "idle", (e) => e.opacity(0.45)),
         shadow: a.status === "done" ? t.done : t.border,
