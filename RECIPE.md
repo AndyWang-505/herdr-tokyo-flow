@@ -34,7 +34,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 - Root row (`toast: "tokyo-toast"`) → `sidebar` column [`brand` block, `lists` block (`tokyo-sidebar`), `pets` block (`tokyo-queue` `{view: "pets"}`), `sidebar-footer` block] and `work` column → `editor` column [`tab-bar` row (`tabs`, `tokyo-repo-popup` `{role: "buttons"}`), `work-body` row (`main` block with the active tab, hidden `panel` column with a `files` stack), `status` row (`tokyo-queue`, `tokyo-next-step`)].
 - Shared state: `tokyo.pinned` (space ids, written by the sidebar), `tokyo.focus` (focus mode, written by the queue), `tokyo.pr` (PR per space, written by next-step), Herdr's `space.colors`.
 - Herdr functions: `spaces`, `agents`, `panes`, `focused`, `shared`/`setShared`, `run` (`space.select`, `space.move`, `space.new`, `tab.select`, `pane.focus`, `agent.focus`, `mod.open`), `openOverlay`, `notify`, `setBadge`, `setAgentOrder`, `exec`, `hc` (`get`, `label`, `run`, `kill`, `ls`, `send`).
-- Programs: `git`, `gh`, `lazygit`, `osascript`, `~/.config/tmux/scripts/review.sh`.
+- Programs: `git`, `gh`, `lazygit`, `osascript`; for `cmd-r`, the `review_command` setting or the optional review in `extras/review` (`review.sh` with Neovim, diffview and fzf).
 - Shipped mods used: `workspace-chrome`, `tabs`, `pane`, `files`, `menu`, and icons from `mods/workspace-chrome/`.
 
 ## Watch out
@@ -43,7 +43,7 @@ Two floating glass cards over a blurred dark wallpaper, in Tokyo Night Moon colo
 - A popup at any transparency lets the terminal text behind show through; keep popups solid.
 - Reloading a mod closes the overlays it opened.
 - Five pet cells fit the 220px minimum sidebar; more fold into `+N`.
-- `cmd-r` needs `review.sh`; without it the button is hidden.
+- `cmd-r` looks for `review_command` in the mod's settings, then `tools/review/review.sh` in Herdr's home, then `~/.config/tmux/scripts/review.sh`; with none the Review button is hidden.
 - PR badges for spaces you aren't looking at refresh every 10 minutes, the shown space every 3.
 
 ## Done when
