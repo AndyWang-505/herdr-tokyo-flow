@@ -171,7 +171,9 @@ export default class TokyoSidebar extends View {
     }
     const lit = tab.active && s.active;
     const first = panes().find((p) => p.tab === tab.id);
-    const name = tab.named ? tab.name : first?.name || first?.title || first?.program?.name || tab.name;
+    // A shell's title is often just its terminal address ("t1"); the program name says more.
+    const title = first?.title && first.title !== first.terminal ? first.title : null;
+    const name = tab.named ? tab.name : first?.name || title || first?.program?.name || tab.name;
     return h_flex().id(`tab-${tab.id}`).flex_1().min_w(0).h(ROW).px(8).gap(9).items_center().rounded(8).cursor_pointer()
       .when(lit, (e) => e.bg(t.selected))
       .when(!lit, (e) => e.hover((h) => h.bg(t.hover)))

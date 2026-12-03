@@ -26,6 +26,8 @@ A frosted-glass [Herdr](https://herdr.dev) layout in Tokyo Night Moon colors, bu
 | `cmd-r` | Review the branch (needs `review.sh`, see below) |
 | `ctrl-1`… | Pinned spaces come first, so these show them |
 
+`cmd-p` replaces Herdr's own picker; the Herdr agent asks before it changes a key you already use.
+
 ## Install
 
 Ask the agent in Herdr: “add https://github.com/AndyWang505/herdr-tokyo-flow”. It copies `layouts/` and `mods/`, merges `keys.json` into yours and switches to the layout.
